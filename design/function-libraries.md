@@ -1,6 +1,6 @@
 # Function libraries: shared functions for the code of elements
 
-Status: **built** (uncommitted) on `lambdajson-js` 3.9.0, which provides what [lambdajson-modules-request.md](lambdajson-modules-request.md) asked for. Section 2 records the interim form that was built first and removed; sections 3 to 5 are the design; section 6 is what was decided and what is open.
+Status: **built** on `lambdajson-js` 3.9.0, which provides the modules this design asked of the language (its README is the specification). Section 2 records the interim form that was built first and removed; sections 3 to 5 are the design; section 6 is what was decided and what is open.
 
 ## 1. The problem
 
@@ -23,7 +23,7 @@ The concept is a **module**: a named set of functions with private and exported 
 
 ### 4.1 In the language
 
-The request to `lambdajson-js` ([lambdajson-modules-request.md](lambdajson-modules-request.md)) has the full specification. In short:
+The README of `lambdajson-js` has the full specification. In short:
 
 - The host **injects modules**, named objects of functions, into `compile` and `infer`.
 - A **qualified call** `{ "$pricing/net": "#.gross" }` reaches the member of any injected module, as `$func/<id>` reaches a pure function.
