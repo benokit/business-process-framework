@@ -34,6 +34,14 @@ const script = async store => {
         await attempt(() => store.read({ entityType, businessKey: 'a' })),
         await attempt(() => store.list({ entityType }))
     ];
+    const unrecorded = await store.create({ entityType, businessKey: 'b', data: { x: 1 } });
+    const unrecordedUpdate = await store.update({ before: unrecorded, values: { y: 2 }, keepHistory: false });
+    steps.push(
+        { value: unrecorded },
+        { value: unrecordedUpdate },
+        await attempt(() => store.read({ entityType, businessKey: 'b', revision: 1 })),
+        await attempt(() => store.read({ entityType, businessKey: 'b' }))
+    );
     return steps.map(normalized);
 };
 
@@ -65,7 +73,7 @@ describe('the in-memory entity store', function () {
 
     it('answers a script of operations like the entity store of PostgreSQL does', async () => {
         const expected = await script(inPostgres());
-        expect(expected.map(({ error }) => error ?? null)).to.deep.equal([null, 'duplicate', null, 'not-found', 'not-found', null, null, 'stale', null, 'stale', null, 'not-found', null]);
+        expect(expected.map(({ error }) => error ?? null)).to.deep.equal([null, 'duplicate', null, 'not-found', 'not-found', null, null, 'stale', null, 'stale', null, 'not-found', null, null, null, 'not-found', null]);
         expect(await script(inMemory())).to.deep.equal(expected);
     });
 });

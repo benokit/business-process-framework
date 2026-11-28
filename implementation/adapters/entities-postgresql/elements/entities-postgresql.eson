@@ -103,6 +103,16 @@
                         "read": true,
                         "parameters": ["#.id", "#.from", "#.to"]
                     },
+                    {
+                        "if": { "$neq": [{ "$count": { "collection": "#.patches" } }, { "$subtract": ["#.record.revision", "#.input.revision"] }] },
+                        "then": {
+                            "throw": {
+                                "code": "not-found",
+                                "message": { "$str": ["#.input.entityType", " '", "#.input.businessKey", "' keeps no history of revision ", "#.input.revision"] },
+                                "data": { "entityType": "#.input.entityType", "businessKey": "#.input.businessKey", "revision": "#.input.revision" }
+                            }
+                        }
+                    },
                     { "set": { "$func/entity-rewind": { "record": "#.record", "patches": "#.patches", "revision": "#.input.revision" } } }
                 ]
             }
@@ -120,9 +130,9 @@
                     { "outputKey": "change", "set": { "$func/entity-revision": "#.input" } },
                     {
                         "outputKey": "rows",
-                        "inputMap": { "data": "#.change.data", "patch": "#.change.patch", "before": "#.input.before" },
+                        "inputMap": { "data": "#.change.data", "patch": "#.change.patch", "before": "#.input.before", "keepHistory": "#.input.keepHistory" },
                         "statement": { "/uri": "@business-framework/entities-postgresql/sql/update-at-revision.sql" },
-                        "parameters": ["#.data", "#.before.id", "#.before.revision", "#.patch", "#.before.timestampUtc"],
+                        "parameters": ["#.data", "#.before.id", "#.before.revision", "#.patch", "#.before.timestampUtc", { "$coalesce": ["#.keepHistory", true] }],
                         "row": { "$func/entity-row-record": "#" }
                     },
                     {

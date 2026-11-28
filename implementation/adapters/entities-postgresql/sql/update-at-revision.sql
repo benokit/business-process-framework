@@ -5,6 +5,6 @@ WITH updated AS (
 ),
 history AS (
     INSERT INTO entity_history (id, entity_type, revision, data_patch, timestamp_utc)
-    SELECT id, entity_type, $3, $4, $5 FROM updated
+    SELECT id, entity_type, $3, $4, $5 FROM updated WHERE $6
 )
 SELECT * FROM updated

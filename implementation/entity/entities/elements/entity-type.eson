@@ -107,7 +107,7 @@
                                 "$cond": [
                                     [{ "$eq": ["#.input.change.operation", "create"] }, { "operation": "create", "input": { "entityType": "#.self.id", "businessKey": "#.input.change.after.businessKey", "data": "#.derivation.data" } }],
                                     [{ "$eq": ["#.input.change.operation", "delete"] }, { "operation": "delete", "input": { "before": "#.input.change.before" } }],
-                                    ["else", { "operation": "update", "input": { "before": "#.input.change.before", "values": { "$func/command-values": { "$concat": ["#.input.change.commands", "#.derivation.commands"] } } } }]
+                                    ["else", { "operation": "update", "input": { "before": "#.input.change.before", "values": { "$func/command-values": { "$concat": ["#.input.change.commands", "#.derivation.commands"] } }, "keepHistory": { "$get": { "object": { "$func/settings": "#.self.id" }, "path": "keepHistory" } } } }]
                                 ]
                             }
                         },

@@ -33,6 +33,34 @@
             ]
         }
     },
+    { "id": "unrecorded-order-entity-type", "kind": "entity-type", "data": { "traits": { "body": { "configuration": { "schema": { "!amount": "number" } } } } } },
+    { "id": "unrecorded-order-settings", "kind": "app-config", "data": { "unrecorded-order-entity-type": { "keepHistory": false } } },
+    {
+        "id": "order-update-without-history-scenario",
+        "kind": "scenario",
+        "data": {
+            "environment": "entity-store-scenario-environment",
+            "given": ["unrecorded-order-entity-type", "unrecorded-order-settings", "revisioned-order-entity-type"],
+            "act": [
+                { "invoke": "unrecorded-order-entity-type", "operation": "create", "inputMap": { "businessKey": "u-1", "traits": { "body": { "amount": 1 } } } },
+                { "invoke": "unrecorded-order-entity-type", "operation": "run", "inputMap": { "businessKey": "u-1", "revision": 1, "trait": "body", "operation": "update", "input": { "value": { "amount": 2 } } } },
+                {
+                    "outputKey": "pastRevision",
+                    "try": { "invoke": "unrecorded-order-entity-type", "operation": "read", "inputMap": { "businessKey": "u-1", "revision": 1 } },
+                    "catch": { "set": "#.error" }
+                },
+                { "outputKey": "current", "invoke": "unrecorded-order-entity-type", "operation": "read", "inputMap": { "businessKey": "u-1" } },
+                { "invoke": "revisioned-order-entity-type", "operation": "create", "inputMap": { "businessKey": "u-2", "traits": { "body": { "amount": 1 } } } },
+                { "invoke": "revisioned-order-entity-type", "operation": "run", "inputMap": { "businessKey": "u-2", "revision": 1, "trait": "body", "operation": "update", "input": { "value": { "amount": 2 } } } },
+                { "outputKey": "kept", "invoke": "revisioned-order-entity-type", "operation": "read", "inputMap": { "businessKey": "u-2", "revision": 1 } }
+            ],
+            "assert": [
+                { "actual": "#.pastRevision", "expected": { "code": "not-found" } },
+                { "actual": "#.current", "expected": { "revision": 2, "data": { "body": { "amount": 2 } } } },
+                { "actual": "#.kept", "expected": { "revision": 1, "data": { "body": { "amount": 1 } } } }
+            ]
+        }
+    },
     {
         "id": "order-create-and-delete-scenario",
         "kind": "scenario",

@@ -12,7 +12,7 @@
     {
         "id": "entity-update-input",
         "kind": "schema",
-        "data": { "!before": "@entity-record", "!values": "object" }
+        "data": { "!before": "@entity-record", "!values": "object", "keepHistory": "boolean" }
     },
     {
         "id": "entity-delete-input",

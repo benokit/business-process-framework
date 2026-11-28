@@ -38,14 +38,14 @@ export const entityStore = () => {
     const read = ({ input }) => {
         const history = revisions.get(keyOf(input));
         if (!history) throw missing(input, "doesn't exist");
-        const record = input.revision === undefined ? history.at(-1) : history[input.revision - 1];
+        const record = input.revision === undefined ? history.at(-1) : history.find(({ revision }) => revision === input.revision);
         if (!record) throw missing(input, `has no revision ${input.revision}`);
         return record;
     };
 
-    const update = ({ input: { before, values } }) => {
+    const update = ({ input: { before, values, keepHistory = true } }) => {
         const record = { ...atRevision(before), data: { ...before.data, ...values }, revision: before.revision + 1, timestampUtc: now() };
-        revisions.get(keyOf(before)).push(record);
+        revisions.set(keyOf(before), keepHistory ? [...revisions.get(keyOf(before)), record] : [record]);
         return record;
     };
 

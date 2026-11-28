@@ -4,7 +4,7 @@
         "kind": "kind",
         "data": {
             "shape": { "traits{}": "@entity-trait-entry" },
-            "settings": { "shape": { "!maxDerivationSteps": "integer" }, "defaults": { "maxDerivationSteps": 100 } },
+            "settings": { "shape": { "!maxDerivationSteps": "integer", "!keepHistory": "boolean" }, "defaults": { "maxDerivationSteps": 100, "keepHistory": true } },
             "slots": {
                 "traits": { "cardinality": "many", "value": "@entity-trait-use" }
             },
